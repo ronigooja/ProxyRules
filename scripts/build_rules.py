@@ -40,7 +40,7 @@ DISPLAY_FIRST = (PROXY_GROUP, AUTO_GROUP, MANUAL_GROUP, *REGION_GROUPS)
 DIRECT_GROUP = "🎯 全球直连"
 REJECT_GROUP = "🛑 全球拦截"
 FINAL_GROUP = "🐟 其他流量"
-GITHUB_GROUP = "GitHub"
+GITHUB_GROUP = "🐙 GitHub"
 XBOARD_DOMAIN_ROUTES = (
     ("github.com", GITHUB_GROUP),
     ("githubusercontent.com", GITHUB_GROUP),

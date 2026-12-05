@@ -26,7 +26,7 @@ ACL4SSR 的 `Online Full` 提供规则和地区节点匹配条件；本仓库的
 | --- | --- |
 | 电报、国外媒体 | 默认代理 |
 | AI 平台 | 新马地区 |
-| GitHub、油管、奈飞视频 | 美国地区 |
+| 🐙 GitHub、油管、奈飞视频 | 美国地区 |
 | 巴哈姆特 | 台湾地区 |
 | 哔哩哔哩 | DIRECT |
 | 谷歌 FCM、微软各服务、苹果服务、游戏平台 | DIRECT |
@@ -39,7 +39,7 @@ Clash、Clash Meta、Stash 使用 XBoard 可识别的正则节点占位；默认
 
 规则从上往下首次命中生效，先决定进入哪个组，再使用该组当前选择。应用组选择“默认代理”时跟随该组当前选择；选择地区或具体节点时独立生效。明确的 DIRECT／REJECT 规则直接执行对应动作。上游规则顺序保持不变，分组映射与默认值集中在 `scripts/build_rules.py`；上游新增或删除分组时生成器会提示更新映射。
 
-The XBoard-only GitHub group matches `github.com` and `githubusercontent.com` and their subdomains before upstream categories, including Copilot endpoints under those suffixes. The shared Azure Blob Storage suffix `blob.core.windows.net` goes to the default proxy group instead of GitHub or the broader Microsoft services group (`windows.net`). The DNS behavior and client limitations below apply to these rules.
+The XBoard-only `🐙 GitHub` group matches `github.com` and `githubusercontent.com` and their subdomains before upstream categories, including Copilot endpoints under those suffixes. The shared Azure Blob Storage suffix `blob.core.windows.net` goes to the default proxy group instead of GitHub or the broader Microsoft services group (`windows.net`). The DNS behavior and client limitations below apply to these rules.
 
 Sing-box 模板沿用 `block` 出站。已查看的 XBoard 上游代码在适配 Sing-box 1.13 及以上时会删除 `block`，但未同步替换选择组内的引用；使用该组合时需先修复 XBoard 的适配逻辑，否则包含拒绝选项的组可能产生无效引用。
 

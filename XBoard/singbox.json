@@ -107,7 +107,7 @@
         "tag": "dns-outbound-022",
         "type": "https",
         "server": "1.1.1.1",
-        "detour": "GitHub"
+        "detour": "🐙 GitHub"
       },
       {
         "tag": "dns-outbound-023",
@@ -11487,7 +11487,7 @@
     },
     {
       "type": "selector",
-      "tag": "GitHub",
+      "tag": "🐙 GitHub",
       "outbounds": [
         "🇺🇸 美国地区",
         "🚀 默认代理",
@@ -11659,7 +11659,7 @@
           "github.com",
           "githubusercontent.com"
         ],
-        "outbound": "GitHub"
+        "outbound": "🐙 GitHub"
       },
       {
         "domain_suffix": [
