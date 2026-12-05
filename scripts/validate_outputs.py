@@ -288,10 +288,15 @@ assert shadow.index("FINAL,PROXY") < shadow.index("[Host]")
 assert APP_DEFAULTS[GITHUB_GROUP] == "🇺🇸 美国地区"
 github_domains = ["github.com", "githubusercontent.com"]
 github_rules = [f"DOMAIN-SUFFIX,{domain},{GITHUB_GROUP}" for domain in github_domains]
+azure_blob = "blob.core.windows.net"
+microsoft_group = "Ⓜ️ 微软服务"
+azure_rule = f"DOMAIN-SUFFIX,{azure_blob},{PROXY_GROUP}"
+windows_rule = f"DOMAIN-SUFFIX,windows.net,{microsoft_group}"
 for rules in (clash["rules"], stash["rules"], surge.split("[Rule]\n", 1)[1].splitlines(),
               surfboard.split("[Rule]\n", 1)[1].splitlines()):
     assert [rule for rule in rules if rule.endswith(f",{GITHUB_GROUP}")] == github_rules
     assert rules.index(github_rules[-1]) < rules.index("DOMAIN-SUFFIX,ol.epicgames.com,DIRECT")
+    assert rules.index(azure_rule) < rules.index(windows_rule)
 assert [rule for rule in route["rules"] if rule.get("outbound") == GITHUB_GROUP] == [
     {"domain_suffix": github_domains, "outbound": GITHUB_GROUP},
 ]
@@ -307,7 +312,15 @@ github_dns_provider = next(name for name, provider in clash["rule-providers"].it
 assert dns["nameserver-policy"][f"rule-set:{github_dns_provider}"] == [
     f"https://{ip}/dns-query#{GITHUB_GROUP}" for ip in ("1.1.1.1", "8.8.8.8")
 ]
+assert dns_domain_projection.index(("domain_suffix", azure_blob, PROXY_GROUP)) < dns_domain_projection.index(
+    ("domain_suffix", "windows.net", microsoft_group))
+azure_dns_policy = next(policy for policy in dns["nameserver-policy"]
+                        if f"DOMAIN-SUFFIX,{azure_blob}" in clash["rule-providers"][policy.removeprefix("rule-set:")]["payload"])
+assert dns["nameserver-policy"][azure_dns_policy] == [
+    f"https://{ip}/dns-query#{PROXY_GROUP}" for ip in ("1.1.1.1", "8.8.8.8")
+]
 assert all(rule not in shadow for rule in github_rules)
+assert f"DOMAIN-SUFFIX,{azure_blob}," not in shadow
 
 # DNS endpoints must be HTTPS with literal IP hosts; URL fragments select
 # the outbound and must not be mistaken for part of the resolver address.

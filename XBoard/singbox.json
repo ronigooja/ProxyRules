@@ -217,6 +217,12 @@
       },
       {
         "domain_suffix": [
+          "blob.core.windows.net"
+        ],
+        "server": "dns-outbound-000"
+      },
+      {
+        "domain_suffix": [
           "ol.epicgames.com",
           "dizhensubao.getui.com"
         ],
@@ -11654,6 +11660,12 @@
           "githubusercontent.com"
         ],
         "outbound": "GitHub"
+      },
+      {
+        "domain_suffix": [
+          "blob.core.windows.net"
+        ],
+        "outbound": "🚀 默认代理"
       },
       {
         "domain_suffix": [

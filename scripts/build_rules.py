@@ -41,7 +41,11 @@ DIRECT_GROUP = "🎯 全球直连"
 REJECT_GROUP = "🛑 全球拦截"
 FINAL_GROUP = "🐟 其他流量"
 GITHUB_GROUP = "GitHub"
-GITHUB_DOMAINS = ("github.com", "githubusercontent.com")
+XBOARD_DOMAIN_ROUTES = (
+    ("github.com", GITHUB_GROUP),
+    ("githubusercontent.com", GITHUB_GROUP),
+    ("blob.core.windows.net", PROXY_GROUP),
+)
 UPSTREAM_APP_DEFAULTS = {
     "📲 电报消息": PROXY_GROUP,
     "💬 Ai平台": "🇸🇬 新马地区",
@@ -604,13 +608,13 @@ def build(revision: str | None = None) -> dict[Path, str]:
                 converted = singbox_rule(rule, custom_policy)
                 if converted is not None:
                     singbox_rules.append(converted)
-            # XBoard-only application routes take precedence over upstream categories.
-            for domain in GITHUB_DOMAINS:
-                rule = f"DOMAIN-SUFFIX,{domain},{GITHUB_GROUP}"
+            # XBoard-only routes take precedence over upstream categories.
+            for domain, policy in XBOARD_DOMAIN_ROUTES:
+                rule = f"DOMAIN-SUFFIX,{domain},{policy}"
                 clash_rules.append(rule)
                 surfboard_rules.append(rule)
                 surge_rules.append(rule)
-                singbox_rules.append(singbox_rule(rule, GITHUB_GROUP))
+                singbox_rules.append(singbox_rule(rule, policy))
             personal_inserted = True
         source_count += 1
 
