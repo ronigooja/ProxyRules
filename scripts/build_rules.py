@@ -40,7 +40,9 @@ DISPLAY_FIRST = (PROXY_GROUP, AUTO_GROUP, MANUAL_GROUP, *REGION_GROUPS)
 DIRECT_GROUP = "🎯 全球直连"
 REJECT_GROUP = "🛑 全球拦截"
 FINAL_GROUP = "🐟 其他流量"
-APP_DEFAULTS = {
+GITHUB_GROUP = "GitHub"
+GITHUB_DOMAINS = ("github.com", "githubusercontent.com")
+UPSTREAM_APP_DEFAULTS = {
     "📲 电报消息": PROXY_GROUP,
     "💬 Ai平台": "🇸🇬 新马地区",
     "📹 油管视频": "🇺🇸 美国地区",
@@ -55,6 +57,7 @@ APP_DEFAULTS = {
     "🍎 苹果服务": "DIRECT",
     "🎮 游戏平台": "DIRECT",
 }
+APP_DEFAULTS = {**UPSTREAM_APP_DEFAULTS, GITHUB_GROUP: "🇺🇸 美国地区"}
 BLOCK_GROUPS = ("🛑 广告拦截", "🍃 应用净化")
 REMOVED_GROUP = "🎥 奈飞节点"
 FIXED_DIRECT_GROUPS = {"🌏 国内媒体", "🎶 网易音乐"}
@@ -165,9 +168,19 @@ def read_proxy_groups(config: str) -> list[dict]:
     return arrange_proxy_groups(groups)
 
 
+def application_selector(name: str) -> dict:
+    default = APP_DEFAULTS[name]
+    options = [PROXY_GROUP, *REGION_GROUPS, "DIRECT"]
+    # Clients without a selector default field use the first member.
+    options.remove(default)
+    options.insert(0, default)
+    return {"name": name, "type": "select", "items": ["[]" + item for item in options] + [".*"],
+            "default": default}
+
+
 def arrange_proxy_groups(groups: list[dict]) -> list[dict]:
     """Keep upstream rules, but give each visible group an explicit purpose."""
-    known = set(DISPLAY_FIRST) | set(APP_DEFAULTS) | set(BLOCK_GROUPS) | HIDDEN_GROUPS | {FINAL_GROUP, REMOVED_GROUP}
+    known = set(DISPLAY_FIRST) | set(UPSTREAM_APP_DEFAULTS) | set(BLOCK_GROUPS) | HIDDEN_GROUPS | {FINAL_GROUP, REMOVED_GROUP}
     names = {group["name"] for group in groups}
     missing = known - names - {REJECT_GROUP}
     if names - known or missing:
@@ -180,13 +193,8 @@ def arrange_proxy_groups(groups: list[dict]) -> list[dict]:
             continue
         if name == PROXY_GROUP:
             group["items"] = ["[]" + item for item in (AUTO_GROUP, MANUAL_GROUP, *REGION_GROUPS, "DIRECT")]
-        elif name in APP_DEFAULTS:
-            default = APP_DEFAULTS[name]
-            options = [PROXY_GROUP, *REGION_GROUPS, "DIRECT"]
-            # Clients without a selector default field use the first member.
-            options.remove(default)
-            options.insert(0, default)
-            group.update(type="select", items=["[]" + item for item in options] + [".*"], default=default)
+        elif name in UPSTREAM_APP_DEFAULTS:
+            group = application_selector(name)
         elif name in FIXED_DIRECT_GROUPS:
             group["items"] = ["[]DIRECT"]
         elif name in BLOCK_GROUPS:
@@ -205,7 +213,7 @@ def arrange_proxy_groups(groups: list[dict]) -> list[dict]:
             group["interval"] = URL_TEST_INTERVAL
             group["items"][1] = URL_TEST_URL
         result.append(group)
-    return result
+    return [*result, application_selector(GITHUB_GROUP)]
 
 
 def rename_group(name: str) -> str:
@@ -596,6 +604,13 @@ def build(revision: str | None = None) -> dict[Path, str]:
                 converted = singbox_rule(rule, custom_policy)
                 if converted is not None:
                     singbox_rules.append(converted)
+            # XBoard-only application routes take precedence over upstream categories.
+            for domain in GITHUB_DOMAINS:
+                rule = f"DOMAIN-SUFFIX,{domain},{GITHUB_GROUP}"
+                clash_rules.append(rule)
+                surfboard_rules.append(rule)
+                surge_rules.append(rule)
+                singbox_rules.append(singbox_rule(rule, GITHUB_GROUP))
             personal_inserted = True
         source_count += 1
 

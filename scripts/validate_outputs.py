@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 sys.dont_write_bytecode = True
 from build_rules import (APP_DEFAULTS, AUTO_GROUP, BLOCK_GROUPS, DIRECT_GROUP, DISPLAY_FIRST, FINAL_GROUP,
-                         MANUAL_GROUP, REGION_GROUPS, REMOVED_GROUP,
+                         GITHUB_GROUP, MANUAL_GROUP, REGION_GROUPS, REMOVED_GROUP,
                          PROXY_GROUP, SOURCE_AUTO_GROUP, SOURCE_PROXY_GROUP,
                          read_custom_rules, read_rules, read_personal_routes, with_policy,
                          singbox_rule, clash_dns_policies, PERSONAL_BEGIN, PERSONAL_END)
@@ -283,6 +283,31 @@ for rule, _ in custom:
         continue
     assert shadow.index(PERSONAL_END) < shadow.index(rule.replace(",Proxy", ",PROXY"))
 assert shadow.index("FINAL,PROXY") < shadow.index("[Host]")
+
+# GitHub is an XBoard-only application with priority over upstream domain rules.
+assert APP_DEFAULTS[GITHUB_GROUP] == "🇺🇸 美国地区"
+github_domains = ["github.com", "githubusercontent.com"]
+github_rules = [f"DOMAIN-SUFFIX,{domain},{GITHUB_GROUP}" for domain in github_domains]
+for rules in (clash["rules"], stash["rules"], surge.split("[Rule]\n", 1)[1].splitlines(),
+              surfboard.split("[Rule]\n", 1)[1].splitlines()):
+    assert [rule for rule in rules if rule.endswith(f",{GITHUB_GROUP}")] == github_rules
+    assert rules.index(github_rules[-1]) < rules.index("DOMAIN-SUFFIX,ol.epicgames.com,DIRECT")
+assert [rule for rule in route["rules"] if rule.get("outbound") == GITHUB_GROUP] == [
+    {"domain_suffix": github_domains, "outbound": GITHUB_GROUP},
+]
+assert flat_rules.index({"domain_suffix": [github_domains[-1]], "outbound": GITHUB_GROUP}) < flat_rules.index(
+    {"domain_suffix": ["ol.epicgames.com"], "outbound": "direct"})
+assert [rule for rule in dns_domain_projection if rule[2] == GITHUB_GROUP] == [
+    ("domain_suffix", domain, GITHUB_GROUP) for domain in github_domains
+]
+assert any(server.get("detour") == GITHUB_GROUP and server["server"] == "1.1.1.1"
+           for server in dns_servers.values())
+github_dns_provider = next(name for name, provider in clash["rule-providers"].items()
+                           if provider["payload"] == [rule.rsplit(",", 1)[0] for rule in github_rules])
+assert dns["nameserver-policy"][f"rule-set:{github_dns_provider}"] == [
+    f"https://{ip}/dns-query#{GITHUB_GROUP}" for ip in ("1.1.1.1", "8.8.8.8")
+]
+assert all(rule not in shadow for rule in github_rules)
 
 # DNS endpoints must be HTTPS with literal IP hosts; URL fragments select
 # the outbound and must not be mistaken for part of the resolver address.

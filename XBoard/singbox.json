@@ -107,10 +107,16 @@
         "tag": "dns-outbound-022",
         "type": "https",
         "server": "1.1.1.1",
-        "detour": "🛑 广告拦截"
+        "detour": "GitHub"
       },
       {
         "tag": "dns-outbound-023",
+        "type": "https",
+        "server": "1.1.1.1",
+        "detour": "🛑 广告拦截"
+      },
+      {
+        "tag": "dns-outbound-024",
         "type": "https",
         "server": "1.1.1.1",
         "detour": "🍃 应用净化"
@@ -198,7 +204,19 @@
           "youdao.com",
           "volcengineapi.com",
           "tencentcloud.com",
-          "nodemgr.uk",
+          "nodemgr.uk"
+        ],
+        "server": "local"
+      },
+      {
+        "domain_suffix": [
+          "github.com",
+          "githubusercontent.com"
+        ],
+        "server": "dns-outbound-022"
+      },
+      {
+        "domain_suffix": [
           "ol.epicgames.com",
           "dizhensubao.getui.com"
         ],
@@ -279,7 +297,7 @@
           "wlmonitor",
           "zjtoolbar"
         ],
-        "server": "dns-outbound-022"
+        "server": "dns-outbound-023"
       },
       {
         "domain_suffix": [
@@ -850,7 +868,7 @@
           "hivedata.cc",
           "navi.gd.chinamobile.com"
         ],
-        "server": "dns-outbound-022"
+        "server": "dns-outbound-023"
       },
       {
         "domain_suffix": [
@@ -1389,13 +1407,13 @@
           "s.qd.qingting.fm",
           "s.qd.qingtingfm.com"
         ],
-        "server": "dns-outbound-023"
+        "server": "dns-outbound-024"
       },
       {
         "domain_keyword": [
           "omgmtaw"
         ],
-        "server": "dns-outbound-023"
+        "server": "dns-outbound-024"
       },
       {
         "domain": [
@@ -1410,7 +1428,7 @@
           "wxsnsdy.wxs.qq.com",
           "wxsnsdythumb.wxs.qq.com"
         ],
-        "server": "dns-outbound-023"
+        "server": "dns-outbound-024"
       },
       {
         "domain_suffix": [
@@ -1867,7 +1885,7 @@
           "tralog.ganji.com",
           "up.qingdaonews.com"
         ],
-        "server": "dns-outbound-023"
+        "server": "dns-outbound-024"
       },
       {
         "domain": [
@@ -11463,6 +11481,21 @@
     },
     {
       "type": "selector",
+      "tag": "GitHub",
+      "outbounds": [
+        "🇺🇸 美国地区",
+        "🚀 默认代理",
+        "🇭🇰 香港地区",
+        "🇨🇳 台湾地区",
+        "🇸🇬 新马地区",
+        "🇯🇵 日本地区",
+        "🇰🇷 韩国地区",
+        "direct"
+      ],
+      "default": "🇺🇸 美国地区"
+    },
+    {
+      "type": "selector",
       "tag": "🛑 广告拦截",
       "outbounds": [
         "block",
@@ -11611,7 +11644,19 @@
           "youdao.com",
           "volcengineapi.com",
           "tencentcloud.com",
-          "nodemgr.uk",
+          "nodemgr.uk"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "domain_suffix": [
+          "github.com",
+          "githubusercontent.com"
+        ],
+        "outbound": "GitHub"
+      },
+      {
+        "domain_suffix": [
           "ol.epicgames.com",
           "dizhensubao.getui.com"
         ],
